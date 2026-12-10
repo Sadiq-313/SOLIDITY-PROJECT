@@ -1,0 +1,12 @@
+# .gitignore — MultiSig Wallet
+# Dependencies (dobara install karne ke commands README mein hain)
+lib/
+node_modules/
+# Build outputs
+out/
+broadcast/
+cache/
+frontend/dist/
+# Environment / secrets — kabhi commit mat karo
+.env
+.env.local
