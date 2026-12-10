@@ -74,12 +74,22 @@ contract MultiSigWallet is EIP712, ReentrancyGuard {
     /// chainId aur verifyingContract OpenZeppelin khud lagata hai.
     /// @param _owners Exactly 3 owner addresses (koi zero address nahi, koi duplicate nahi).
     constructor(address[3] memory _owners) EIP712("MultiSigWallet", "1") {
-        for (uint256 i = 0; i < 3; i++) {
-            if (_owners[i] == address(0)) revert ZeroAddress();
-            if (isOwner[_owners[i]]) revert DuplicateOwner();
-            owners[i] = _owners[i];
-            isOwner[_owners[i]] = true;
-        }
+        // Sirf 3 owners hain, is liye loop ki bajaye seedha check karte hain
+        // (loop ke andar revert par linter warning aati hai).
+        if (
+            _owners[0] == address(0) ||
+            _owners[1] == address(0) ||
+            _owners[2] == address(0)
+        ) revert ZeroAddress();
+        if (
+            _owners[0] == _owners[1] ||
+            _owners[0] == _owners[2] ||
+            _owners[1] == _owners[2]
+        ) revert DuplicateOwner();
+        owners = _owners;
+        isOwner[_owners[0]] = true;
+        isOwner[_owners[1]] = true;
+        isOwner[_owners[2]] = true;
     }
 
     /// @notice Wallet mein ETH jama karo (koi bhi bhej sakta hai).
@@ -115,7 +125,7 @@ contract MultiSigWallet is EIP712, ReentrancyGuard {
     function executeTransaction(
         Transaction calldata txData,
         bytes[] calldata signatures
-    ) external onlyOwner nonReentrant {
+    ) external nonReentrant onlyOwner {
         if (signatures.length < REQUIRED_SIGNATURES) revert NotEnoughSignatures();
         if (signatures.length > TOTAL_OWNERS) revert TooManySignatures();
         if (txData.nonce >= nonce) revert ProposalNotFound();
@@ -145,22 +155,24 @@ contract MultiSigWallet is EIP712, ReentrancyGuard {
         );
 
         // Har signature ko recover karo aur check karo ke signer owner hai
-        // aur pehle use nahi hua (duplicate rokna).
-        address[] memory signers = new address[](signatures.length);
-        for (uint256 i = 0; i < signatures.length; i++) {
-            address signer = digest.recover(signatures[i]);
-            if (!isOwner[signer]) revert UnauthorizedSigner();
-            for (uint256 j = 0; j < i; j++) {
-                if (signers[j] == signer) revert DuplicateSignature();
-            }
-            signers[i] = signer;
+        // aur pehle use nahi hua (duplicate rokna). Zyada se zyada 3
+        // signatures hain, is liye loop ki bajaye seedha check karte hain.
+        address signer0 = digest.recover(signatures[0]);
+        if (!isOwner[signer0]) revert UnauthorizedSigner();
+        address signer1 = digest.recover(signatures[1]);
+        if (!isOwner[signer1]) revert UnauthorizedSigner();
+        if (signer0 == signer1) revert DuplicateSignature();
+        if (signatures.length == 3) {
+            address signer2 = digest.recover(signatures[2]);
+            if (!isOwner[signer2]) revert UnauthorizedSigner();
+            if (signer2 == signer0 || signer2 == signer1)
+                revert DuplicateSignature();
         }
 
-        // Checks-effects-interactions: pehle state badlo, phir ETH bhejo.
+        // Checks-effects-interactions: pehle state badlo aur event emit karo,
+        // phir ETH bhejo. Call fail ho to poori transaction revert hoti hai,
+        // event bhi wapas ho jata hai.
         executed[txData.nonce] = true;
-
-        (bool success, ) = txData.recipient.call{value: txData.amount}("");
-        if (!success) revert TransferFailed();
 
         emit TransactionExecuted(
             txData.nonce,
@@ -168,6 +180,13 @@ contract MultiSigWallet is EIP712, ReentrancyGuard {
             txData.amount,
             msg.sender
         );
+
+        // Recipient owner-approved transaction ka hissa hai — multisig wallet
+        // ka kaam hi approved recipient ko ETH bhejna hai, is liye ye
+        // linter warning yahan jaan boojh kar band ki hai.
+        // forge-lint: disable-next-line(arbitrary-send-eth)
+        (bool success, ) = txData.recipient.call{value: txData.amount}("");
+        if (!success) revert TransferFailed();
     }
 
     /// @notice Kisi transaction ka EIP-712 digest nikalo (frontend is se
