@@ -1,0 +1,12 @@
+{
+  "name": "sadiq-fund-me",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sadiq FundMe — crowdfunding contract with Chainlink price feed (mock for local testing)",
+  "scripts": {
+    "demo": "node script/fund-me-demo.js"
+  },
+  "dependencies": {
+    "ethers": "^6.0.0"
+  }
+}
