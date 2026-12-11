@@ -1,0 +1,9 @@
+# Dependencies / build output — GitHub par nahi jate
+lib/
+out/
+cache/
+broadcast/
+node_modules/
+
+# Secrets
+.env
