@@ -1,0 +1,1 @@
+{"dependencies":{"ethers":"^6.0.0"},"description":"SadiqDollar (SDLR) - EIP-3009 Transfer With Authorization token","name":"sadiq-eip-3009","private":true,"scripts":{"demo":"node script/eip3009-demo.js"},"version":"1.0.0"}
