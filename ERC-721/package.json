@@ -1,0 +1,1 @@
+{"dependencies":{"ethers":"^6.0.0"},"description":"SadiqNFT (SNFT) - bilkul naya ERC-721 NFT project","name":"sadiq-nft","private":true,"scripts":{"demo":"node script/nft-demo.js"},"version":"1.0.0"}
