@@ -1,97 +1,99 @@
 # 2-of-3 MultiSig Wallet DApp (EIP-712)
 
 A secure **2-of-3 Multi-Signature Wallet** built with Solidity, Foundry, React, Vite and Ethers.js.
-Koi bhi transaction tabhi execute hoti hai jab **2 alag authorized owners** ne us par
-**EIP-712 signature** di ho. Signatures **on-chain verify** hoti hain — frontend ke count
-par kabhi bharosa nahi kiya jata.
+A transaction only executes when **2 different authorized owners** have given it an
+**EIP-712 signature**. Signatures are **verified on-chain** — the frontend's count
+is never trusted.
 
-> **Verified yahan (local):** 17/17 Foundry tests pass, frontend production build pass,
-> aur deploy script local Anvil chain par run karke verify kiya gaya (contract
-> `0x5FbDB2315678afecb367f032d93F642f64180aa3`, chain 31337). Sepolia deploy abhi
-> baaki hai — neeche dekho.
+> **Deployed on Ethereum Sepolia:**
+> [`0xa66B4b9aacB62c347b85e6C1dD1c4dE7637e0E0F`](https://sepolia.etherscan.io/address/0xa66B4b9aacB62c347b85e6C1dD1c4dE7637e0E0F)
+>
+> **Verified locally:** 17/17 Foundry tests pass, the frontend production build passes,
+> and the deploy script was run and verified against a local Anvil chain.
 
-## Kaise kaam karta hai (aasan zabaan mein)
+## How it works (in plain words)
 
-1. **Propose:** Koi owner transaction propose karta hai — recipient + ETH amount.
-   Har proposal ko naya **nonce** milta hai (0, 1, 2…).
-2. **Sign (EIP-712):** Owner MetaMask se `signTypedData()` karta hai. Signature mein
-   recipient, amount, nonce, chainId aur contract address bandhe hote hain — is liye
-   signature kisi aur transaction, chain ya contract par use nahi ho sakti.
-3. **Doosra owner sign karta hai:** Wahi transaction, wahi nonce — doosre owner ki
-   apni MetaMask se.
-4. **Execute:** Koi bhi owner dono signatures contract ko bhejta hai. Contract
-   on-chain check karta hai: dono signatures valid hain? Dono alag owners ki hain?
-   Transaction pehle execute to nahi hui? Sab theek ho to ETH bhej deta hai.
+1. **Propose:** An owner proposes a transaction — recipient + ETH amount.
+   Every proposal gets a new **nonce** (0, 1, 2…).
+2. **Sign (EIP-712):** The owner signs with MetaMask using `signTypedData()`. The signature
+   binds the recipient, amount, nonce, chainId and contract address — so it cannot be
+   reused for another transaction, chain or contract.
+3. **Second owner signs:** The same transaction, the same nonce — from the second
+   owner's own MetaMask.
+4. **Execute:** Any owner submits both signatures to the contract. The contract checks
+   on-chain: are both signatures valid? Are they from two different owners? Has this
+   transaction already executed? If everything checks out, it sends the ETH.
 
-Teesra owner optionally sign kar sakta hai (2 ya 3 signatures qabool hain), lekin
-zaroori nahi.
+The third owner may optionally sign too (2 or 3 signatures are accepted), but it is
+not required.
 
-## Owners (configurable)
+## Owners
 
 | Owner | Address |
 | --- | --- |
 | Owner 1 | `0x061693d4b9A36f7b24D82a0D3DA667b419A8D9D5` |
 | Owner 2 | `0xfeAAD0E2C64117D8eF89b3f20Da5b02266CBCd3f` |
-| Owner 3 | **PLACEHOLDER — deploy se pehle asal address set karna zaroori hai** |
+| Owner 3 | `0x9795594b3a7fe56745c1653bDf94D643E3a4C29` |
 
-Owner 1 aur 2 ke addresses prompt mein diye gaye hain aur waise hi use kiye gaye hain
-(on-chain EOA check is dafa nahi ho saka). Owner 3 deploy script mein
-`OWNER_3` environment variable se aata hai — bina is ke deploy nahi hoga, taake
-ghalti se koi ghalat/placeholder address owner na ban jaye.
+Owners are fixed at deploy time and cannot be changed afterwards — a different
+owner set means a fresh deployment. The deploy script reads the owners from
+environment variables (`OWNER_1`, `OWNER_2`, `OWNER_3`); `OWNER_3` is required,
+so a placeholder address can never become an owner by mistake.
 
 ## Folder structure
 
 ```
 contracts/MultiSigWallet.sol   # Smart contract (Solidity ^0.8.20, OZ EIP712 + ECDSA)
 test/MultiSigWallet.t.sol      # Foundry tests (17 tests)
-script/Deploy.s.sol            # Deploy script (owners env vars se)
+script/Deploy.s.sol            # Deploy script (owners from env vars)
 frontend/                      # React + Vite + Tailwind + Ethers.js v6
   src/pages/                   # Dashboard, CreateTransaction, Transactions,
                                # TransactionDetails, Owners
   src/hooks/                   # useWallet.js, useMultiSig.js
   src/utils/                   # eip712.js, contract.js
-  src/abi/MultiSigWallet.json  # Contract ABI (forge build se)
+  src/abi/MultiSigWallet.json  # Contract ABI (from forge build)
 foundry.toml
 remappings.txt
 .env.example
 ```
 
-## Contract — kya kya hai
+## Contract — what's inside
 
-- `proposeTransaction(recipient, amount)` — sirf owner; naya nonce deta hai.
-- `executeTransaction(tx, signatures)` — 2 ya 3 signatures; on-chain verify.
-- `getTransactionDigest(tx)` — EIP-712 digest (frontend check ke liye).
+- `proposeTransaction(recipient, amount)` — owners only; assigns the next nonce.
+- `executeTransaction(tx, signatures)` — 2 or 3 signatures; verified on-chain.
+- `getTransactionDigest(tx)` — the EIP-712 digest (for frontend checks).
 - `getOwners()`, `getProposal(nonce)`, `nonce`, `executed` — read functions.
-- `receive()` — wallet mein ETH jama karo.
+- `receive()` — deposit ETH into the wallet.
 - Events: `TransactionCreated`, `TransactionExecuted`, `Deposit`.
 
-**Reject karta hai:** 0 signatures, 1 signature, invalid signature, duplicate
-signature, unauthorized signer, replay (dobara wahi transaction), double execution,
-insufficient balance, ghalat nonce, proposal se mismatch.
+**It rejects:** 0 signatures, 1 signature, an invalid signature, a duplicate
+signature, an unauthorized signer, replay (the same transaction again), double
+execution, insufficient balance, a wrong nonce, and a proposal mismatch.
 
 **Security:** OpenZeppelin EIP712 + ECDSA, `ReentrancyGuard`, checks-effects-interactions
-(pehle `executed = true`, phir ETH bhejo), har transaction ka unique nonce, chainId
-aur contract address signature mein bandhe hue. Koi private key kahin hardcode nahi hai.
+(set `executed = true` first, then send the ETH), a unique nonce per transaction, and
+the chainId and contract address bound into every signature. No private key is
+hardcoded anywhere.
 
 ## Installation
 
-### 1. Foundry install karo (agar nahi hai)
+### 1. Install Foundry (if you don't have it)
 
 ```bash
 curl -L https://foundry.paradigm.xyz | bash
 foundryup
 ```
 
-### 2. Dependencies install karo
+### 2. Install dependencies
 
 ```bash
 forge install OpenZeppelin/openzeppelin-contracts@v5.4.0 --no-commit --no-git
 forge install foundry-rs/forge-std --no-commit --no-git
 ```
 
-> `--no-git` is liye kyunki plain `forge install` git submodule mangta hai.
-> OpenZeppelin **v5.4.0** pin kiya hai — latest version ko Solidity ^0.8.31 chahiye,
-> jabke project solc 0.8.28 use karta hai.
+> `--no-git` is used because plain `forge install` requires git submodules.
+> OpenZeppelin is pinned to **v5.4.0** — the latest version needs Solidity ^0.8.31,
+> while this project uses solc 0.8.28.
 
 ### 3. Build + tests
 
@@ -102,14 +104,15 @@ forge test
 
 Expected: **17 passed, 0 failed.**
 
-## Sepolia par deploy karo
+## Deploy to Sepolia
+
+Create a `.env` file in the project root:
 
 ```bash
-cp .env.example .env
-# .env mein ye likho:
-#   OWNER_3=0x...            (teesre owner ka asal address — zaroori)
-#   SEPOLIA_RPC_URL=https://...
-#   PRIVATE_KEY=0x...         (deployer ki key — kabhi GitHub par mat dalo)
+# .env
+OWNER_3=0x...                 # third owner's real address — required
+SEPOLIA_RPC_URL=https://...
+PRIVATE_KEY=0x...             # deployer's key — never commit this to GitHub
 ```
 
 ```bash
@@ -120,47 +123,58 @@ forge script script/Deploy.s.sol \
   --broadcast
 ```
 
-Deploy ke baad contract address note karo aur wallet mein Sepolia ETH hona chahiye
-(propose aur execute par gas lagti hai; sign karna free hai — gas nahi lagti).
+Note the contract address after deployment. The wallet needs Sepolia ETH before
+it can execute anything (proposing and executing cost gas; signing is free).
 
-## Frontend chalao
+## Run the frontend
 
 ```bash
 cd frontend
 npm install
-cp .env.example .env
-# .env mein likho:
-#   VITE_CONTRACT_ADDRESS=0x...   (deploy ke baad wala address)
-#   VITE_OWNER_3=0x...            (teesre owner ka address)
+```
+
+Create `frontend/.env`:
+
+```bash
+VITE_CONTRACT_ADDRESS=0xa66B4b9aacB62c347b85e6C1dD1c4dE7637e0E0F
+VITE_OWNER_1=0x061693d4b9A36f7b24D82a0D3DA667b419A8D9D5
+VITE_OWNER_2=0xfeAAD0E2C64117D8eF89b3f20Da5b02266CBCd3f
+VITE_OWNER_3=0x9795594b3a7fe56745c1653bDf94D643E3a4C29
+```
+
+```bash
 npm run dev
 ```
 
-Browser mein `http://localhost:5173` kholo, MetaMask connect karo (Sepolia network),
-aur use karo. Production build check: `npm run build`.
+Open `http://localhost:5173`, connect MetaMask (Sepolia network), and use it.
+Production build check: `npm run build`. Restart the dev server and hard-refresh
+(Ctrl+Shift+R) after changing `.env` — Vite only reads it at startup, and it never
+reads `.env.example`.
 
-**Note:** Agar `VITE_CONTRACT_ADDRESS` set nahi hai to app saaf bata deta hai ke
-contract deploy nahi hua — koi fake data nahi dikhata. Signatures browser ke
-localStorage mein save hoti hain (har transaction ke nonce ke hisab se), taake
-doosra owner baad mein aakar sign kar sake. Verify hamesha contract karta hai.
+**Note:** If `VITE_CONTRACT_ADDRESS` is not set, the app says clearly that the
+contract is not deployed — it never shows fake data. Signatures are saved in the
+browser's localStorage (per transaction nonce), so a second owner can sign later
+from the same browser; verification is always done by the contract. There is no
+notification system — owners have to open the app to see new proposals.
 
 ## Pages
 
-- **Dashboard** — wallet balance, connected address, owners 3 / required 2,
+- **Dashboard** — wallet balance, connected address, 3 owners / 2 required,
   pending + executed transactions.
-- **Create Transaction** — recipient + ETH amount, propose karo.
+- **Create Transaction** — recipient + ETH amount, propose it.
 - **Transactions** — ID, recipient, amount, approvals (x/2), status.
-- **Transaction Details** — transaction info, har owner ki signing status,
+- **Transaction Details** — transaction info, each owner's signing status,
   Sign Transaction + Execute Transaction buttons, approval progress
   (0/2 Waiting, 1/2 One approval, 2/2 Ready to execute).
-- **Owners** — 3 owners, connected owner highlight, authorized status.
+- **Owners** — the 3 owners, the connected owner highlighted, authorized status.
 
 ## Tests (Foundry)
 
-`test/MultiSigWallet.t.sol` — asal EIP-712 signatures ke saath (`vm.sign`):
+`test/MultiSigWallet.t.sol` — with real EIP-712 signatures (`vm.sign`):
 
-- Deployment with 3 owners; propose nonce assign; propose sirf owner.
-- Valid execution: Owner 1+2, Owner 1+3, Owner 2+3, aur 3 signatures bhi.
-- Reject: 0 signatures, 1 signature, invalid signature, duplicate signature,
+- Deployment with 3 owners; propose assigns a nonce; propose is owners-only.
+- Valid execution: Owner 1+2, Owner 1+3, Owner 2+3, and all 3 signatures.
+- Rejected: 0 signatures, 1 signature, invalid signature, duplicate signature,
   unauthorized signer, replay attack, double execution, insufficient balance,
   unproposed nonce, proposal mismatch.
 

@@ -1,41 +1,42 @@
 # SadiqNFT (SNFT) — ERC-721 NFT
 
-Bilkul naya project, scratch se banaya gaya. Kisi purane project ka code
-use nahi hua.
+A brand-new project, built from scratch. No code from any previous
+project was used.
 
-## Ye kya hai
+## What this is
 
-ERC-721 NFT collection hai. ERC-20 mein har token ek jaisa hota hai,
-lekin NFT mein har token **unique** hota hai — har ek ka apna tokenId
-(#1, #2, #3...) aur apna metadata URI (image/details ka link).
+An ERC-721 NFT collection. In ERC-20 every token is identical, but in
+an NFT collection every token is **unique** — each one has its own
+tokenId (#1, #2, #3...) and its own metadata URI (a link to its image
+and details).
 
-- Sirf **owner** mint kar sakta hai, har NFT ko URI ke saath.
-- Collection ki fixed limit hai (deploy par tay hoti hai, demo mein
-  1000) — limit poori ho jaye to mazeed mint revert ho jata hai.
-- `ownerOf(tokenId)` batata hai NFT ka malik kaun hai.
-- Malik `transferFrom` se NFT bhej sakta hai; `approve` se kisi ek NFT
-  ki, aur `setApprovalForAll` se saare NFT ki permission di ja sakti hai.
-  Bina permission transfer revert ho jata hai.
-- Owner emergency mein `pause()` se saari transfers aur mint rok sakta
-  hai, `unpause()` se dobara chalu.
-- NFT ka malik apna NFT `burn` kar sakta hai.
+- Only the **owner** can mint, and every NFT gets a URI.
+- The collection has a fixed limit (set at deploy time, 1000 in the
+  demo) — once the limit is reached, further minting reverts.
+- `ownerOf(tokenId)` tells you who owns an NFT.
+- The owner can send an NFT with `transferFrom`; `approve` grants
+  permission for a single NFT and `setApprovalForAll` for all of them.
+  A transfer without permission reverts.
+- The owner can `pause()` all transfers and minting in an emergency,
+  and `unpause()` to resume.
+- An NFT holder can `burn` their own NFT.
 
-Owner wohi hoga jo deploy karega. Local demo mein Anvil ka test account
-owner banta hai; Sepolia par tumhara apna address owner hoga —
-deploy script pehle check kar leta hai ke key tumhari hi hai.
+The owner is whoever deploys the contract. In the local demo that is
+an Anvil test account; on Sepolia it is my own address — the deploy
+script first checks that the key really belongs to that address.
 
 ## Files
 
 - `contracts/SadiqNFT.sol` — NFT contract (OpenZeppelin ERC721 +
   URIStorage + Burnable + Pausable + Ownable)
 - `test/SadiqNFT.t.sol` — 10 Foundry tests
-- `script/nft-demo.js` — Anvil par 9 checks wala demo
-- `script/deploy-sepolia.js` — Sepolia deploy (owner-guard ke saath)
+- `script/nft-demo.js` — demo with 9 checks on Anvil
+- `script/deploy-sepolia.js` — Sepolia deploy (with owner guard)
 - `foundry.toml`, `remappings.txt`, `package.json`, `.env.example`
 
-## Local check (apne PC par)
+## Local check
 
-Pehli dafa dependencies install karo (lib/ GitHub par nahi jata):
+Install the dependencies the first time (lib/ is not pushed to GitHub):
 
 ```
 forge install OpenZeppelin/openzeppelin-contracts@v5.4.0 --no-commit --no-git
@@ -43,39 +44,39 @@ forge install foundry-rs/forge-std --no-commit --no-git
 npm install
 ```
 
-Phir:
+Then:
 
 ```
 forge build
 forge test
 ```
 
-Ek terminal mein Anvil chalao aur chalta rehne do:
+Run Anvil in one terminal and leave it running:
 
 ```
 anvil
 ```
 
-Dusre terminal mein demo:
+Run the demo in another terminal:
 
 ```
 node script/nft-demo.js
 ```
 
-Akhir mein **9/9 PASS** aana chahiye.
+It should end with **9/9 PASS**.
 
 ## Sepolia deploy
 
-1. `.env.example` ki copy `.env` banao, `SEPOLIA_RPC_URL` aur apni
-   `PRIVATE_KEY` bharo. Key kisi ko mat bhejna, `.env` push mat karna.
-2. Wallet mein Sepolia ETH hona chahiye (faucet se milta hai).
-3. Chalao:
+1. Copy `.env.example` to `.env` and fill in `SEPOLIA_RPC_URL` and
+   your `PRIVATE_KEY`. Never share the key, and never push `.env`.
+2. The wallet needs Sepolia ETH (available from a faucet).
+3. Run:
 
 ```
 node --env-file=.env script/deploy-sepolia.js
 ```
 
-Script pehle check karega ke deployer tumhara address
-`0x9795594b3a7fe56745c1653bDf94D643E3a4C29` hi hai — galat key hui to
-deploy se pehle ruk jayega. Deploy ke baad contract address aur
-Etherscan link print hoga.
+The script first checks that the deployer is my address
+`0x9795594b3a7fe56745c1653bDf94D643E3a4C29` — with the wrong key it
+stops before deploying. After deployment it prints the contract
+address and an Etherscan link.
