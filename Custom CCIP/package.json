@@ -1,0 +1,1 @@
+{"dependencies":{"ethers":"^6.0.0"},"description":"Sadiq Cross-Chain Bridge - burn on source, mint on destination, authorized relayer","name":"sadiq-cross-chain-bridge","private":true,"scripts":{"demo":"node script/bridge-demo.js","relayer":"node script/relayer.js"},"version":"1.0.0"}

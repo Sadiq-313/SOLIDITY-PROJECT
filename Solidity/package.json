@@ -1,0 +1,1 @@
+{"dependencies":{"ethers":"^6.0.0"},"description":"SadiqValueStore and Solidity types practice contracts","name":"sadiq-solidity-basics","private":true,"scripts":{"demo":"node script/value-demo.js"},"version":"1.0.0"}

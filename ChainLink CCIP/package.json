@@ -1,0 +1,1 @@
+{"dependencies":{"ethers":"^6.0.0"},"description":"Chainlink CCIP-style cross-chain token sender with a local mock router","name":"sadiq-ccip-bridge","private":true,"scripts":{"demo":"node script/ccip-demo.js"},"version":"1.0.0"}

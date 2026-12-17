@@ -1,0 +1,1 @@
+{"dependencies":{"ethers":"^6.0.0"},"description":"Sadiq Wrapped Ether (SWETH) - wrap ETH into an ERC-20 token 1:1","name":"sadiq-wrapped-ether","private":true,"scripts":{"demo":"node script/weth-demo.js"},"version":"1.0.0"}

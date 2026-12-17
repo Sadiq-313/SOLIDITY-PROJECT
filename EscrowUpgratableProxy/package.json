@@ -1,0 +1,1 @@
+{"dependencies":{"ethers":"^6.0.0"},"description":"Sadiq Escrow - buyer/seller/arbitrator escrow behind a UUPS upgradeable proxy","name":"sadiq-escrow","private":true,"scripts":{"demo":"node script/escrow-demo.js"},"version":"1.0.0"}

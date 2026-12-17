@@ -1,0 +1,1 @@
+{"dependencies":{"ethers":"^6.0.0"},"description":"SadiqCoin (SDC) - bilkul naya ERC-20 token project","name":"sadiq-coin","private":true,"scripts":{"demo":"node script/token-demo.js"},"version":"1.0.0"}

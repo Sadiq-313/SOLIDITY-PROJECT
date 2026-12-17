@@ -1,0 +1,1 @@
+{"dependencies":{"ethers":"^6.0.0"},"description":"SadiqCounter UUPS upgradeable proxy - V1 to V2 without losing data","name":"sadiq-uups","private":true,"scripts":{"demo":"node script/uups-demo.js"},"version":"1.0.0"}

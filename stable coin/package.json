@@ -1,0 +1,1 @@
+{"dependencies":{"ethers":"^6.0.0"},"description":"Sadiq stablecoin engine with UUPS upgrade that adds a minting fee","name":"sadiq-stablecoin-upgrade","private":true,"scripts":{"demo":"node script/stable-demo.js"},"version":"1.0.0"}

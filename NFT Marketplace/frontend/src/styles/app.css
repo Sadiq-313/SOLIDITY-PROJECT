@@ -1,0 +1,84 @@
+:root {
+  --navy-900: #050d1f;
+  --navy-800: #0a1830;
+  --navy-700: #10233f;
+  --cyan: #22d3ee;
+  --teal: #2dd4bf;
+  --text: #e6f1ff;
+  --muted: #8fa3bf;
+  --border: #1e3a5f;
+  --danger: #f87171;
+  --warn: #fbbf24;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--navy-900);
+  color: var(--text);
+}
+a { color: var(--cyan); text-decoration: none; }
+.app { min-height: 100vh; display: flex; flex-direction: column; }
+.container { width: min(1080px, 92%); margin: 0 auto; padding: 2rem 0 3rem; flex: 1; }
+
+.navbar {
+  display: flex; align-items: center; gap: 1.5rem;
+  padding: 1rem 2rem;
+  background: var(--navy-800);
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 10;
+}
+.brand { font-weight: 800; letter-spacing: 0.12em; color: var(--text); font-size: 1.25rem; display: flex; align-items: center; gap: 0.5rem; }
+.brand-mark {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 2rem; height: 2rem; border-radius: 0.5rem;
+  background: linear-gradient(135deg, var(--cyan), var(--teal));
+  color: var(--navy-900); font-weight: 900;
+}
+.nav-links { display: flex; gap: 1.25rem; flex: 1; }
+.nav-links a { color: var(--muted); }
+.nav-links a.active { color: var(--cyan); }
+.wallet-area { display: flex; align-items: center; gap: 0.75rem; }
+.wallet-address { font-family: monospace; background: var(--navy-700); padding: 0.5rem 0.75rem; border-radius: 0.5rem; border: 1px solid var(--border); }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  padding: 0.6rem 1.1rem; border-radius: 0.6rem; border: 1px solid transparent;
+  cursor: pointer; font-weight: 600; font-size: 0.95rem;
+}
+.btn-primary { background: linear-gradient(135deg, var(--cyan), var(--teal)); color: var(--navy-900); }
+.btn-outline { background: transparent; color: var(--cyan); border-color: var(--cyan); }
+.btn-warn { background: var(--warn); color: #1a1200; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.hero { text-align: center; padding: 3rem 0 2rem; }
+.hero h1 { font-size: 2.6rem; margin: 0.5rem 0; line-height: 1.15; }
+.hero h1 span { background: linear-gradient(90deg, var(--cyan), var(--teal)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero p { color: var(--muted); max-width: 640px; margin: 0 auto 1.5rem; }
+.hero-actions { display: flex; gap: 1rem; justify-content: center; }
+
+.card {
+  background: var(--navy-800);
+  border: 1px solid var(--border);
+  border-radius: 1rem; padding: 1.5rem;
+}
+.grid { display: grid; gap: 1rem; }
+.grid-3 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.grid-2 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.stat-value { font-size: 1.8rem; font-weight: 800; color: var(--cyan); }
+.stat-label { color: var(--muted); font-size: 0.9rem; }
+.muted { color: var(--muted); }
+.error { color: var(--danger); }
+.success { color: var(--teal); }
+.nft-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; }
+.nft-card { background: var(--navy-800); border: 1px solid var(--border); border-radius: 1rem; padding: 1rem; }
+.nft-art {
+  height: 140px; border-radius: 0.75rem; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #0e7490, #134e4a); font-size: 2rem; font-weight: 800;
+}
+.qty-row { display: flex; align-items: center; gap: 1rem; margin: 1rem 0; }
+.qty-row button { width: 2.5rem; height: 2.5rem; font-size: 1.25rem; }
+.footer { text-align: center; color: var(--muted); padding: 1.5rem; border-top: 1px solid var(--border); font-size: 0.85rem; }
+.nav-error { color: var(--danger); font-size: 0.85rem; }
+input, select { background: var(--navy-700); color: var(--text); border: 1px solid var(--border); border-radius: 0.5rem; padding: 0.6rem; }
