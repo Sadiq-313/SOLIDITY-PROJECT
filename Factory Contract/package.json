@@ -1,0 +1,1 @@
+{"dependencies":{"ethers":"^6.0.0"},"description":"SadiqFactory - launch a token + NFT + shop project in one transaction","name":"sadiq-factory","private":true,"scripts":{"demo":"node script/factory-demo.js"},"version":"1.0.0"}
